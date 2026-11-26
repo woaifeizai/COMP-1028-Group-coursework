@@ -1,6 +1,3 @@
-/* Ranking module: sort search results by score (highest first),
-   then output the top K results. */
-
 #include <stdio.h>
 
 typedef struct {
@@ -8,8 +5,6 @@ typedef struct {
     double score;
 } DocScore;
 
-/* selection sort: each round puts the biggest remaining score
-   at position i; equal scores -> smaller docID first */
 void selectionSort(DocScore a[], int n) {
     int i, j;
     for (i = 0; i < n - 1; i++) {
@@ -20,7 +15,6 @@ void selectionSort(DocScore a[], int n) {
             else if (a[j].score == a[largest].score && a[j].docID < a[largest].docID)
                 largest = j;
         }
-        /* swap a[i] and a[largest] */
         DocScore temp = a[i];
         a[i] = a[largest];
         a[largest] = temp;
@@ -28,7 +22,6 @@ void selectionSort(DocScore a[], int n) {
 }
 
 int main(void) {
-    /* test data: first three scores from the coursework example */
     DocScore results[6] = {
         {24, 12.50}, {71, 9.00}, {13, 6.50},
         {45, 9.00},  {8, 12.50}, {3, 2.00}

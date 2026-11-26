@@ -1,6 +1,3 @@
-/* Statistics module: read a document, count its lines and words,
-   and write the numbers into report.txt. */
-
 #include <stdio.h>
 #include <ctype.h>
 
@@ -19,13 +16,10 @@ int main(void) {
         int i = 0;
         totalLines++;
         while (line[i] != '\0') {
-            /* skip the spaces */
             while (line[i] != '\0' && isspace((unsigned char)line[i]))
                 i++;
-            /* a new word starts here */
             if (line[i] != '\0')
                 totalWords++;
-            /* skip the whole word */
             while (line[i] != '\0' && !isspace((unsigned char)line[i]))
                 i++;
         }
@@ -35,7 +29,6 @@ int main(void) {
     printf("Total lines: %d\n", totalLines);
     printf("Total words: %d\n", totalWords);
 
-    /* save the numbers into report.txt */
     FILE *out = fopen("report.txt", "w");
     if (out == NULL) {
         printf("Error creating report.\n");
