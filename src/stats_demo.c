@@ -2,7 +2,7 @@
 #include <ctype.h>
 
 int main(void) {
-    FILE *fp = fopen("docs/doc01.txt", "r");
+    FILE *fp = fopen("D:/Desktop/COMP-1028-Group-coursework/docs/doc01.txt", "r");
     if (fp == NULL) {
         printf("Error opening file.\n");
         return 1;
