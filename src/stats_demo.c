@@ -1,7 +1,5 @@
-/* Statistics and Reporting (功能 6)：
-   读一个文档，数行数和词数，结果写入 report.txt。
-   写法依据：Lecture 9 的 fopen 检查、fgets 循环、fprintf、fclose；
-   Lecture 7 ctype.h 的 isspace 判断空白。 */
+/* Statistics module: read a document, count its lines and words,
+   and write the numbers into report.txt. */
 
 #include <stdio.h>
 #include <ctype.h>
@@ -21,12 +19,15 @@ int main(void) {
         int i = 0;
         totalLines++;
         while (line[i] != '\0') {
+            /* skip the spaces */
             while (line[i] != '\0' && isspace((unsigned char)line[i]))
-                i++;              /* 跳过空白 */
+                i++;
+            /* a new word starts here */
             if (line[i] != '\0')
-                totalWords++;     /* 遇到非空白，就是一个新词 */
+                totalWords++;
+            /* skip the whole word */
             while (line[i] != '\0' && !isspace((unsigned char)line[i]))
-                i++;              /* 跳过一个完整的词 */
+                i++;
         }
     }
     fclose(fp);
@@ -34,6 +35,7 @@ int main(void) {
     printf("Total lines: %d\n", totalLines);
     printf("Total words: %d\n", totalWords);
 
+    /* save the numbers into report.txt */
     FILE *out = fopen("report.txt", "w");
     if (out == NULL) {
         printf("Error creating report.\n");
