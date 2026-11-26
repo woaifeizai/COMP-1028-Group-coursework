@@ -1,0 +1,3 @@
+Document: doc01.txt
+Total lines: 1
+Total words: 13
