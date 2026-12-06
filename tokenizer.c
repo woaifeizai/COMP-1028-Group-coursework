@@ -11,7 +11,7 @@ char token[TOKEN_SIZE];
 int length = 0;
 int i = 0;
 
-if (text == NULL | callback == NULL) {
+if (text == NULL || callback == NULL) {
     return;
   }
 
