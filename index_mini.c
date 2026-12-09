@@ -3,7 +3,6 @@
 #include <string.h>
 #include <ctype.h>
 
-#define MAX_TERMS      1000
 #define MAX_TERM_LEN  64
 
 //initiate structures
@@ -12,15 +11,16 @@ typedef struct Posting {   //the frequency of this word appears in document
     int freq;
     struct Posting *next;     
 } Posting;
-typedef struct 
+typedef struct TermEntry
 {
     char term[MAX_TERM_LEN + 1]; /* storage for all term entries */
     Posting *head;
     Posting *tail;             
+    struct TermEntry *next;   // next word in the list (changed from array to linked list, no 1000 limit)
 } TermEntry;
 
 typedef struct {
-    TermEntry terms[MAX_TERMS];
+    TermEntry *first;   // first word, NULL = empty
     int nterms;
 } Index;
 
@@ -31,26 +31,27 @@ int index_add_term(Index *idx, const char *term, int doc_id)
         return -1;//-1 invalid argument
 
     //Look for the word among the entries
-    int i;
-    for ( i = 0; i < idx->nterms; i++) {
-        if (strcmp(idx->terms[i].term, term) == 0)//found it
+    TermEntry *e = idx->first;
+    while (e != NULL) {
+        if (strcmp(e->term, term) == 0)//found it
             break;
+        e = e->next;
     }
     
 
-    if (i == idx->nterms) {///* i == nterms. means not found 
-            if (idx->nterms == MAX_TERMS){
-            return -2;}//-2 full, no space for a new word
-        
-        //create new 
-        strncpy(idx->terms[i].term, term, MAX_TERM_LEN); //Copy the word in
-        idx->terms[i].term[MAX_TERM_LEN] = '\0';
-        idx->terms[i].head = NULL;
-        idx->terms[i].tail = NULL;//no postings yet
+    if (e == NULL) {// e == NULL means not found 
+        //create new (malloc now, no more "-2 full")
+        e = malloc(sizeof(TermEntry));
+        if (e == NULL)
+            return -3;// malloc fail error
+        strncpy(e->term, term, MAX_TERM_LEN); //Copy the word in
+        e->term[MAX_TERM_LEN] = '\0';
+        e->head = NULL;
+        e->tail = NULL;//no postings yet
+        e->next = idx->first;   // put it at the front of the list
+        idx->first = e;
         idx->nterms++;
     }
-
-    TermEntry *e = &idx->terms[i];//A shorter name for the entry
 
     // Case 1: the last posting already belongs to this document,appeared again
     if (e->tail != NULL && e->tail->doc_id == doc_id) {
@@ -80,9 +81,9 @@ const TermEntry *index_lookup(const Index *idx, const char *term)//Finds a word 
 {
     if (idx == NULL || term == NULL)
         return NULL;
-    for (int i = 0; i < idx->nterms; i++) {
-        if (strcmp(idx->terms[i].term, term) == 0)
-            return &idx->terms[i];//address of the matching entry
+    for (TermEntry *e = idx->first; e != NULL; e = e->next) {
+        if (strcmp(e->term, term) == 0)
+            return e;//address of the matching entry
     }
     return NULL;//  not found 
 }
@@ -90,9 +91,9 @@ const TermEntry *index_lookup(const Index *idx, const char *term)//Finds a word 
 void index_print(const Index *idx)//Prints every word followed by its postings
 {
     printf("unique terms: %d\n", idx->nterms);
-    for (int i = 0; i < idx->nterms; i++) {
-        printf("%-12s", idx->terms[i].term);
-        for (Posting *p = idx->terms[i].head; p != NULL; p = p->next)//start at head, follow next, until reach null
+    for (TermEntry *e = idx->first; e != NULL; e = e->next) {
+        printf("%-12s", e->term);
+        for (Posting *p = e->head; p != NULL; p = p->next)//start at head, follow next, until reach null
             printf(" -> (doc %d, freq %d)", p->doc_id, p->freq);
         printf("\n");
     }
@@ -102,13 +103,17 @@ void index_free(Index *idx)//Release memory
 {
     if (idx == NULL)
         return;
-    for (int i = 0; i < idx->nterms; i++) {
-        Posting *p = idx->terms[i].head;
+    TermEntry *e = idx->first;
+    while (e != NULL) {
+        TermEntry *next_e = e->next;   // same idea, save next word first
+        Posting *p = e->head;
         while (p != NULL) {
             Posting *next = p->next;   //save the next node before freeing p
             free(p);
             p = next;
         }
+        free(e);   // the word itself is malloc'd now, so free it too
+        e = next_e;
     }
     free(idx);
 }
@@ -155,6 +160,49 @@ int load_file(Index *idx, const char *path, int doc_id)
     return count;
 }
 
+/* search from the terminal (before, the words were written in main) */
+void search_loop(const Index *idx)
+{
+    char line[256];
+    char word[MAX_TERM_LEN + 1];
+
+    while (1) {
+        printf("\nword to search (enter to quit): ");
+        if (fgets(line, sizeof(line), stdin) == NULL)
+            break;
+        if (strchr(line, '\n') == NULL) {   // too long, throw away the rest of the line
+            int c;
+            while ((c = getchar()) != '\n' && c != EOF)
+                ;
+        }
+        if (line[0] == '\n')
+            break;
+
+        // same rule as load_file: letters only, lowercase
+        int len = 0, i = 0;
+        while (line[i] != '\0' && !isalpha((unsigned char)line[i]))
+            i++;
+        while (isalpha((unsigned char)line[i])) {
+            if (len < MAX_TERM_LEN)
+                word[len++] = (char)tolower((unsigned char)line[i]);
+            i++;
+        }
+        word[len] = '\0';
+        if (len == 0) {
+            printf("[error] please type a word\n");
+            continue;
+        }
+
+        const TermEntry *e = index_lookup(idx, word);
+        if (e == NULL) {
+            printf("\"%s\": not found\n", word);
+            continue;
+        }
+        printf("\"%s\":\n", word);
+        for (Posting *p = e->head; p != NULL; p = p->next)
+            printf("  doc %d: %d time(s)\n", p->doc_id, p->freq);
+    }
+}
 
 int main(int argc, char *argv[])
 {
@@ -178,10 +226,7 @@ int main(int argc, char *argv[])
     printf("\n");
     index_print(idx);
 
-    const TermEntry *e = index_lookup(idx, "energy");
-    printf("\nlookup \"energy\": %s\n", e ? "found" : "not found");
-    e = index_lookup(idx, "quantumbanana");
-    printf("lookup \"quantumbanana\": %s\n", e ? "found" : "not found");
+    search_loop(idx);
 
     index_free(idx);
     return 0;
