@@ -1,4 +1,0 @@
-Rank 1: docs/doc02.txt, score 4.0, matched: renewable, energy
-Rank 2: docs/doc01.txt, score 2.0, matched: renewable, energy
-Rank 3: docs/doc04.txt, score 2.0, matched: renewable, energy
-Rank 4: docs/doc05.txt, score 1.0, matched: energy

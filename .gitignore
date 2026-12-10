@@ -53,3 +53,10 @@ dkms.conf
 
 # debug information files
 *.dwo
+
+# program output
+report.txt
+search_results.txt
+*.exe
+*.o
+
