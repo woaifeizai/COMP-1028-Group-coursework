@@ -10,6 +10,7 @@
 typedef struct {
     int    docID;
     double score;
+    char   matched[128];
 } DocScore;
 
 void extractWords(char *line, char words[][WORDLEN], int *count) {
@@ -42,8 +43,11 @@ void extractWords(char *line, char words[][WORDLEN], int *count) {
     }
 }
 
-int scoreDocument(const char *path, char terms[][WORDLEN], int numTerms) {
+int scoreDocument(const char *path, char terms[][WORDLEN], int numTerms, int counts[]) {
     FILE *fp = fopen(path, "r");
+    int t;
+    for (t = 0; t < numTerms; t++)
+        counts[t] = 0;
     if (fp == NULL)
         return 0;
 
@@ -53,12 +57,13 @@ int scoreDocument(const char *path, char terms[][WORDLEN], int numTerms) {
     while (fgets(line, sizeof(line), fp) != NULL) {
         char words[MAXWORDS][WORDLEN];
         int numWords = 0;
-        int w, t;
+        int w;
 
         extractWords(line, words, &numWords);
         for (w = 0; w < numWords; w++) {
             for (t = 0; t < numTerms; t++) {
                 if (strcmp(words[w], terms[t]) == 0) {
+                    counts[t]++;
                     total++;
                     break;
                 }
@@ -99,7 +104,8 @@ int main(void) {
     char terms[MAXTERMS][WORDLEN];
     int numTerms = 0;
     DocScore results[MAXDOCS];
-    int d, i;
+    int counts[MAXTERMS];
+    int d, i, t;
 
     printf("Enter search query: ");
     fgets(query, sizeof(query), stdin);
@@ -112,7 +118,15 @@ int main(void) {
 
     for (d = 0; d < numDocs; d++) {
         results[d].docID = d + 1;
-        results[d].score = (double)scoreDocument(fileNames[d], terms, numTerms);
+        results[d].score = (double)scoreDocument(fileNames[d], terms, numTerms, counts);
+        results[d].matched[0] = '\0';
+        for (t = 0; t < numTerms; t++) {
+            if (counts[t] > 0) {
+                if (results[d].matched[0] != '\0')
+                    strcat(results[d].matched, ", ");
+                strcat(results[d].matched, terms[t]);
+            }
+        }
     }
 
     selectionSort(results, numDocs);
@@ -127,10 +141,12 @@ int main(void) {
     printf("\nTop %d results:\n", K);
     for (i = 0; i < numDocs && shown < K; i++) {
         if (results[i].score > 0.0) {
-            printf("Rank %d: %s, score %.1f\n",
-                   shown + 1, fileNames[results[i].docID - 1], results[i].score);
-            fprintf(out, "Rank %d: %s, score %.1f\n",
-                    shown + 1, fileNames[results[i].docID - 1], results[i].score);
+            printf("Rank %d: %s, score %.1f, matched: %s\n",
+                   shown + 1, fileNames[results[i].docID - 1],
+                   results[i].score, results[i].matched);
+            fprintf(out, "Rank %d: %s, score %.1f, matched: %s\n",
+                    shown + 1, fileNames[results[i].docID - 1],
+                    results[i].score, results[i].matched);
             shown++;
         }
     }
