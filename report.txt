@@ -9,3 +9,41 @@ D:/Desktop/COMP-1028-Group-coursework/docs/doc02.txt: 10 words, 5 new unique ter
 D:/Desktop/COMP-1028-Group-coursework/docs/doc03.txt: 8 words, 6 new unique terms
 D:/Desktop/COMP-1028-Group-coursework/docs/doc04.txt: 8 words, 3 new unique terms
 D:/Desktop/COMP-1028-Group-coursework/docs/doc05.txt: 9 words, 6 new unique terms
+
+Index statistics:
+Unique terms: 33
+Total postings: 46
+Posting relationships:
+renewable: 3 document(s)
+energy: 4 document(s)
+can: 2 document(s)
+reduce: 2 document(s)
+dependence: 1 document(s)
+on: 1 document(s)
+fossil: 2 document(s)
+fuels: 2 document(s)
+solar: 3 document(s)
+power: 1 document(s)
+is: 1 document(s)
+widely: 1 document(s)
+used: 1 document(s)
+wind: 2 document(s)
+and: 2 document(s)
+are: 1 document(s)
+important: 1 document(s)
+sources: 1 document(s)
+public: 1 document(s)
+transport: 1 document(s)
+traffic: 1 document(s)
+congestion: 1 document(s)
+in: 1 document(s)
+cities: 1 document(s)
+panels: 1 document(s)
+turbines: 1 document(s)
+generate: 1 document(s)
+still: 1 document(s)
+supply: 1 document(s)
+most: 1 document(s)
+of: 1 document(s)
+the: 1 document(s)
+world: 1 document(s)
