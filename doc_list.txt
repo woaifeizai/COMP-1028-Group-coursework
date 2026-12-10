@@ -1,5 +1,0 @@
-docs/doc01.txt
-docs/doc02.txt
-docs/doc03.txt
-docs/doc04.txt
-docs/doc05.txt
