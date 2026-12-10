@@ -1,6 +1,3 @@
-/* Ranking module: score each document for a query by summing
-   query-term frequencies, sort by score descending, show top K. */
-
 #include <stdio.h>
 #include <string.h>
 #include "text_utils.h"
@@ -16,15 +13,13 @@ typedef struct {
     char   matched[MATCHLEN];
 } DocScore;
 
-/* count how often each query term appears in one document;
-   counts[] holds per-term frequencies, return value is the score */
 int scoreDocument(const char *path, char terms[][WORDLEN], int numTerms, int counts[]) {
     FILE *fp = fopen(path, "r");
     int t;
     for (t = 0; t < numTerms; t++)
         counts[t] = 0;
     if (fp == NULL) {
-        printf("Warning: could not open %s.\n", path);
+        printf("Can't open %s\n", path);
         return 0;
     }
 
@@ -36,7 +31,7 @@ int scoreDocument(const char *path, char terms[][WORDLEN], int numTerms, int cou
         int numWords = 0;
         int w;
 
-        extractWords(line, words, &numWords, MAXWORDS);
+        getWords(line, words, &numWords, MAXWORDS);
         for (w = 0; w < numWords; w++) {
             for (t = 0; t < numTerms; t++) {
                 if (strcmp(words[w], terms[t]) == 0) {
@@ -51,7 +46,7 @@ int scoreDocument(const char *path, char terms[][WORDLEN], int numTerms, int cou
     return total;
 }
 
-/* selection sort, descending by score; ties: smaller docID first */
+// highest score first; same score -> smaller docID first
 void selectionSort(DocScore a[], int n) {
     int i, j;
     for (i = 0; i < n - 1; i++) {
@@ -77,7 +72,7 @@ int main(void) {
     int counts[MAXTERMS];
     int d, i, t;
 
-    int numDocs = loadDocList(fileNames);
+    int numDocs = readDocList(fileNames);
     if (numDocs <= 0) {
         printf("No documents loaded.\n");
         return 1;
@@ -85,7 +80,7 @@ int main(void) {
 
     printf("Enter search query: ");
     fgets(query, sizeof(query), stdin);
-    extractWords(query, terms, &numTerms, MAXTERMS);
+    getWords(query, terms, &numTerms, MAXTERMS);
 
     if (numTerms == 0) {
         printf("Empty query.\n");
@@ -109,7 +104,7 @@ int main(void) {
 
     FILE *out = fopen("search_results.txt", "w");
     if (out == NULL) {
-        printf("Error creating file.\n");
+        printf("Can't create file\n");
         return 1;
     }
 

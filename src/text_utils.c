@@ -3,12 +3,13 @@
 #include <ctype.h>
 #include "text_utils.h"
 
-void extractWords(char *line, char words[][WORDLEN], int *count, int maxWords) {
+void getWords(char *line, char words[][WORDLEN], int *count, int maxWords) {
     char *p = line;
     while (*p != '\0' && *count < maxWords) {
         char word[WORDLEN];
         int len = 0;
 
+        // skip anything that is not a letter
         while (*p != '\0' && !isalpha((unsigned char)*p))
             p++;
         while (*p != '\0' && isalpha((unsigned char)*p)) {
@@ -24,13 +25,13 @@ void extractWords(char *line, char words[][WORDLEN], int *count, int maxWords) {
     }
 }
 
-int loadDocList(char fileNames[][128]) {
+int readDocList(char fileNames[][128]) {
     FILE *fp = fopen("doc_list.txt", "r");
     char line[256];
     int numDocs = 0;
 
     if (fp == NULL) {
-        printf("Error opening doc_list.txt.\n");
+        printf("Can't open doc_list.txt\n");
         return -1;
     }
     while (fgets(line, sizeof(line), fp) != NULL) {
