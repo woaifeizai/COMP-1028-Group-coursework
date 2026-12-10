@@ -1,57 +1,34 @@
+/* Ranking module: score each document for a query by summing
+   query-term frequencies, sort by score descending, show top K. */
+
 #include <stdio.h>
 #include <string.h>
-#include <ctype.h>
+#include "text_utils.h"
 
-#define MAXWORDS 2000
-#define WORDLEN  32
-#define MAXDOCS  100
-#define MAXTERMS 10
+#define MAXWORDS   1024
+#define MAXDOCS    100
+#define MAXTERMS   10
+#define MATCHLEN   (MAXTERMS * (WORDLEN + 2))
 
 typedef struct {
     int    docID;
     double score;
-    char   matched[128];
+    char   matched[MATCHLEN];
 } DocScore;
 
-void extractWords(char *line, char words[][WORDLEN], int *count) {
-    char *p = line;
-    while (*p != '\0') {
-        char word[WORDLEN];
-        int len = 0;
-
-        while (*p != '\0' && isspace((unsigned char)*p))
-            p++;
-        while (*p != '\0' && !isspace((unsigned char)*p)) {
-            if (len < WORDLEN - 1)
-                word[len++] = *p;
-            p++;
-        }
-        if (len > 0) {
-            word[len] = '\0';
-            int k;
-            for (k = 0; word[k] != '\0'; k++)
-                word[k] = tolower((unsigned char)word[k]);
-            while (k > 0 && ispunct((unsigned char)word[k - 1])) {
-                k--;
-                word[k] = '\0';
-            }
-            if (k > 0) {
-                strcpy(words[*count], word);
-                (*count)++;
-            }
-        }
-    }
-}
-
+/* count how often each query term appears in one document;
+   counts[] holds per-term frequencies, return value is the score */
 int scoreDocument(const char *path, char terms[][WORDLEN], int numTerms, int counts[]) {
     FILE *fp = fopen(path, "r");
     int t;
     for (t = 0; t < numTerms; t++)
         counts[t] = 0;
-    if (fp == NULL)
+    if (fp == NULL) {
+        printf("Warning: could not open %s.\n", path);
         return 0;
+    }
 
-    char line[256];
+    char line[2048];
     int total = 0;
 
     while (fgets(line, sizeof(line), fp) != NULL) {
@@ -59,7 +36,7 @@ int scoreDocument(const char *path, char terms[][WORDLEN], int numTerms, int cou
         int numWords = 0;
         int w;
 
-        extractWords(line, words, &numWords);
+        extractWords(line, words, &numWords, MAXWORDS);
         for (w = 0; w < numWords; w++) {
             for (t = 0; t < numTerms; t++) {
                 if (strcmp(words[w], terms[t]) == 0) {
@@ -74,6 +51,7 @@ int scoreDocument(const char *path, char terms[][WORDLEN], int numTerms, int cou
     return total;
 }
 
+/* selection sort, descending by score; ties: smaller docID first */
 void selectionSort(DocScore a[], int n) {
     int i, j;
     for (i = 0; i < n - 1; i++) {
@@ -91,15 +69,7 @@ void selectionSort(DocScore a[], int n) {
 }
 
 int main(void) {
-    char fileNames[MAXDOCS][128] = {
-        "D:/Desktop/COMP-1028-Group-coursework/docs/doc01.txt",
-        "D:/Desktop/COMP-1028-Group-coursework/docs/doc02.txt",
-        "D:/Desktop/COMP-1028-Group-coursework/docs/doc03.txt",
-        "D:/Desktop/COMP-1028-Group-coursework/docs/doc04.txt",
-        "D:/Desktop/COMP-1028-Group-coursework/docs/doc05.txt"
-    };
-    int numDocs = 5;
-    int K = 5;
+    char fileNames[MAXDOCS][128];
     char query[256];
     char terms[MAXTERMS][WORDLEN];
     int numTerms = 0;
@@ -107,9 +77,15 @@ int main(void) {
     int counts[MAXTERMS];
     int d, i, t;
 
+    int numDocs = loadDocList(fileNames);
+    if (numDocs <= 0) {
+        printf("No documents loaded.\n");
+        return 1;
+    }
+
     printf("Enter search query: ");
     fgets(query, sizeof(query), stdin);
-    extractWords(query, terms, &numTerms);
+    extractWords(query, terms, &numTerms, MAXTERMS);
 
     if (numTerms == 0) {
         printf("Empty query.\n");
@@ -131,15 +107,15 @@ int main(void) {
 
     selectionSort(results, numDocs);
 
-    FILE *out = fopen("D:/Desktop/COMP-1028-Group-coursework/search_results.txt", "w");
+    FILE *out = fopen("search_results.txt", "w");
     if (out == NULL) {
         printf("Error creating file.\n");
         return 1;
     }
 
     int shown = 0;
-    printf("\nTop %d results:\n", K);
-    for (i = 0; i < numDocs && shown < K; i++) {
+    printf("\nTop 5 results:\n");
+    for (i = 0; i < numDocs && shown < 5; i++) {
         if (results[i].score > 0.0) {
             printf("Rank %d: %s, score %.1f, matched: %s\n",
                    shown + 1, fileNames[results[i].docID - 1],

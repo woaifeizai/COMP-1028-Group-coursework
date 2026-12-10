@@ -4,11 +4,11 @@ Total words: 48
 Unique terms: 33
 
 Per-document statistics:
-D:/Desktop/COMP-1028-Group-coursework/docs/doc01.txt: 13 words, 13 new unique terms
-D:/Desktop/COMP-1028-Group-coursework/docs/doc02.txt: 10 words, 5 new unique terms
-D:/Desktop/COMP-1028-Group-coursework/docs/doc03.txt: 8 words, 6 new unique terms
-D:/Desktop/COMP-1028-Group-coursework/docs/doc04.txt: 8 words, 3 new unique terms
-D:/Desktop/COMP-1028-Group-coursework/docs/doc05.txt: 9 words, 6 new unique terms
+docs/doc01.txt: 13 words, 13 new unique terms
+docs/doc02.txt: 10 words, 5 new unique terms
+docs/doc03.txt: 8 words, 6 new unique terms
+docs/doc04.txt: 8 words, 3 new unique terms
+docs/doc05.txt: 9 words, 6 new unique terms
 
 Index statistics:
 Unique terms: 33

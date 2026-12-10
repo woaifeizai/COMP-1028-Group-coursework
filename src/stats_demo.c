@@ -1,10 +1,12 @@
+/* Statistics module: collection stats (documents, total words,
+   unique terms), per-document stats, and term posting relationships. */
+
 #include <stdio.h>
 #include <string.h>
-#include <ctype.h>
+#include "text_utils.h"
 
-#define MAXWORDS 5000
-#define WORDLEN  32
-#define MAXDOCS  100
+#define MAXWORDS   10000
+#define MAXDOCS    100
 
 typedef struct {
     char fileName[128];
@@ -12,44 +14,16 @@ typedef struct {
     int  uniqueTerms;
 } DocStats;
 
-void extractWords(char *line, char words[][WORDLEN], int *count) {
-    char *p = line;
-    while (*p != '\0') {
-        char word[WORDLEN];
-        int len = 0;
-
-        while (*p != '\0' && isspace((unsigned char)*p))
-            p++;
-        while (*p != '\0' && !isspace((unsigned char)*p)) {
-            if (len < WORDLEN - 1)
-                word[len++] = *p;
-            p++;
-        }
-        if (len > 0) {
-            word[len] = '\0';
-            int k;
-            for (k = 0; word[k] != '\0'; k++)
-                word[k] = tolower((unsigned char)word[k]);
-            while (k > 0 && ispunct((unsigned char)word[k - 1])) {
-                k--;
-                word[k] = '\0';
-            }
-            if (k > 0) {
-                strcpy(words[*count], word);
-                (*count)++;
-            }
-        }
-    }
-}
-
+/* count words of one document and merge new terms into the
+   collection-wide unique-term list; returns total words, -1 on error */
 int countDoc(const char *path, char words[][WORDLEN], int *uniqueTerms) {
     FILE *fp = fopen(path, "r");
     if (fp == NULL) {
-        printf("Error opening %s.\n", path);
+        printf("Warning: could not open %s.\n", path);
         return -1;
     }
 
-    char line[256];
+    char line[2048];
     int totalWords = 0;
 
     while (fgets(line, sizeof(line), fp) != NULL) {
@@ -57,7 +31,7 @@ int countDoc(const char *path, char words[][WORDLEN], int *uniqueTerms) {
         int numWords = 0;
         int w;
 
-        extractWords(line, docWords, &numWords);
+        extractWords(line, docWords, &numWords, MAXWORDS);
         for (w = 0; w < numWords; w++) {
             totalWords++;
 
@@ -70,8 +44,12 @@ int countDoc(const char *path, char words[][WORDLEN], int *uniqueTerms) {
                 }
             }
             if (!found) {
-                strcpy(words[*uniqueTerms], docWords[w]);
-                (*uniqueTerms)++;
+                if (*uniqueTerms < MAXWORDS) {
+                    strcpy(words[*uniqueTerms], docWords[w]);
+                    (*uniqueTerms)++;
+                } else {
+                    printf("Warning: unique-term limit reached, ignoring new terms.\n");
+                }
             }
         }
     }
@@ -80,20 +58,19 @@ int countDoc(const char *path, char words[][WORDLEN], int *uniqueTerms) {
 }
 
 int main(void) {
-    char fileNames[MAXDOCS][128] = {
-        "D:/Desktop/COMP-1028-Group-coursework/docs/doc01.txt",
-        "D:/Desktop/COMP-1028-Group-coursework/docs/doc02.txt",
-        "D:/Desktop/COMP-1028-Group-coursework/docs/doc03.txt",
-        "D:/Desktop/COMP-1028-Group-coursework/docs/doc04.txt",
-        "D:/Desktop/COMP-1028-Group-coursework/docs/doc05.txt"
-    };
-    int numDocs = 5;
+    char fileNames[MAXDOCS][128];
     char words[MAXWORDS][WORDLEN];
     int postings[MAXWORDS];
     DocStats docs[MAXDOCS];
     int uniqueAll = 0;
     int totalAll = 0;
     int d, u;
+
+    int numDocs = loadDocList(fileNames);
+    if (numDocs <= 0) {
+        printf("No documents loaded.\n");
+        return 1;
+    }
 
     for (d = 0; d < numDocs; d++) {
         int before = uniqueAll;
@@ -104,6 +81,7 @@ int main(void) {
             totalAll += docs[d].totalWords;
     }
 
+    /* posting relationships: how many documents each unique term appears in */
     for (u = 0; u < uniqueAll; u++)
         postings[u] = 0;
 
@@ -116,13 +94,13 @@ int main(void) {
         if (fp == NULL)
             continue;
 
-        char line[256];
+        char line[2048];
         while (fgets(line, sizeof(line), fp) != NULL) {
             char docWords[MAXWORDS][WORDLEN];
             int numWords = 0;
             int w;
 
-            extractWords(line, docWords, &numWords);
+            extractWords(line, docWords, &numWords, MAXWORDS);
             for (w = 0; w < numWords; w++) {
                 for (u2 = 0; u2 < uniqueAll; u2++) {
                     if (seen[u2] == 0 && strcmp(words[u2], docWords[w]) == 0) {
@@ -140,7 +118,7 @@ int main(void) {
     for (u = 0; u < uniqueAll; u++)
         totalPostings += postings[u];
 
-    FILE *out = fopen("D:/Desktop/COMP-1028-Group-coursework/report.txt", "w");
+    FILE *out = fopen("report.txt", "w");
     if (out == NULL) {
         printf("Error creating report.\n");
         return 1;

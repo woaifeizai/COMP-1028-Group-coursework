@@ -1,4 +1,4 @@
-Rank 1: D:/Desktop/COMP-1028-Group-coursework/docs/doc02.txt, score 4.0, matched: renewable, energy
-Rank 2: D:/Desktop/COMP-1028-Group-coursework/docs/doc01.txt, score 2.0, matched: renewable, energy
-Rank 3: D:/Desktop/COMP-1028-Group-coursework/docs/doc04.txt, score 2.0, matched: renewable, energy
-Rank 4: D:/Desktop/COMP-1028-Group-coursework/docs/doc05.txt, score 1.0, matched: energy
+Rank 1: docs/doc02.txt, score 3.0, matched: energy
+Rank 2: docs/doc01.txt, score 1.0, matched: energy
+Rank 3: docs/doc04.txt, score 1.0, matched: energy
+Rank 4: docs/doc05.txt, score 1.0, matched: energy
