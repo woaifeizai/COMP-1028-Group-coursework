@@ -1,3 +1,11 @@
-Document: doc01.txt
-Total lines: 1
-Total words: 13
+Collection statistics:
+Documents: 5
+Total words: 48
+Unique terms: 33
+
+Per-document statistics:
+D:/Desktop/COMP-1028-Group-coursework/docs/doc01.txt: 13 words, 13 new unique terms
+D:/Desktop/COMP-1028-Group-coursework/docs/doc02.txt: 10 words, 5 new unique terms
+D:/Desktop/COMP-1028-Group-coursework/docs/doc03.txt: 8 words, 6 new unique terms
+D:/Desktop/COMP-1028-Group-coursework/docs/doc04.txt: 8 words, 3 new unique terms
+D:/Desktop/COMP-1028-Group-coursework/docs/doc05.txt: 9 words, 6 new unique terms
