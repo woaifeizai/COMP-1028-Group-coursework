@@ -11,7 +11,9 @@ typedef struct {
     int  uniqueTerms;
 } DocStats;
 
-int countDoc(const char *path, char words[][WORDLEN], int *uniqueTerms) {
+// count one document; docUnique gets this document's own unique count,
+// newTerms are merged into the collection-wide list
+int countDoc(const char *path, char words[][WORDLEN], int *uniqueTerms, int *docUnique) {
     FILE *fp = fopen(path, "r");
     if (fp == NULL) {
         printf("Can't open %s\n", path);
@@ -19,7 +21,9 @@ int countDoc(const char *path, char words[][WORDLEN], int *uniqueTerms) {
     }
 
     char line[2048];
+    char docList[MAXWORDS][WORDLEN];
     int totalWords = 0;
+    int localUnique = 0;
 
     while (fgets(line, sizeof(line), fp) != NULL) {
         char docWords[MAXWORDS][WORDLEN];
@@ -32,6 +36,18 @@ int countDoc(const char *path, char words[][WORDLEN], int *uniqueTerms) {
 
             int found = 0;
             int u;
+            for (u = 0; u < localUnique; u++) {
+                if (strcmp(docList[u], docWords[w]) == 0) {
+                    found = 1;
+                    break;
+                }
+            }
+            if (!found) {
+                strcpy(docList[localUnique], docWords[w]);
+                localUnique++;
+            }
+
+            found = 0;
             for (u = 0; u < *uniqueTerms; u++) {
                 if (strcmp(words[u], docWords[w]) == 0) {
                     found = 1;
@@ -49,6 +65,7 @@ int countDoc(const char *path, char words[][WORDLEN], int *uniqueTerms) {
         }
     }
     fclose(fp);
+    *docUnique = localUnique;
     return totalWords;
 }
 
@@ -68,10 +85,10 @@ int main(void) {
     }
 
     for (d = 0; d < numDocs; d++) {
-        int before = uniqueAll;
+        int docUnique = 0;
         strcpy(docs[d].fileName, fileNames[d]);
-        docs[d].totalWords = countDoc(fileNames[d], words, &uniqueAll);
-        docs[d].uniqueTerms = uniqueAll - before;
+        docs[d].totalWords = countDoc(fileNames[d], words, &uniqueAll, &docUnique);
+        docs[d].uniqueTerms = docUnique;
         if (docs[d].totalWords >= 0)
             totalAll += docs[d].totalWords;
     }
@@ -131,9 +148,9 @@ int main(void) {
     fprintf(out, "\nPer-document statistics:\n");
 
     for (d = 0; d < numDocs; d++) {
-        printf("%s: %d words, %d new unique terms\n",
+        printf("%s: %d words, %d unique terms\n",
                docs[d].fileName, docs[d].totalWords, docs[d].uniqueTerms);
-        fprintf(out, "%s: %d words, %d new unique terms\n",
+        fprintf(out, "%s: %d words, %d unique terms\n",
                 docs[d].fileName, docs[d].totalWords, docs[d].uniqueTerms);
     }
 

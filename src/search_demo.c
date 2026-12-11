@@ -70,6 +70,7 @@ int main(void) {
     int numTerms = 0;
     DocScore results[MAXDOCS];
     int counts[MAXTERMS];
+    int K = 5;
     int d, i, t;
 
     int numDocs = readDocList(fileNames);
@@ -86,6 +87,10 @@ int main(void) {
         printf("Empty query.\n");
         return 0;
     }
+
+    printf("How many results to show (default 5): ");
+    if (scanf("%d", &K) != 1 || K <= 0)
+        K = 5;
 
     for (d = 0; d < numDocs; d++) {
         results[d].docID = d + 1;
@@ -109,8 +114,8 @@ int main(void) {
     }
 
     int shown = 0;
-    printf("\nTop 5 results:\n");
-    for (i = 0; i < numDocs && shown < 5; i++) {
+    printf("\nTop %d results:\n", K);
+    for (i = 0; i < numDocs && shown < K; i++) {
         if (results[i].score > 0.0) {
             printf("Rank %d: %s, score %.1f, matched: %s\n",
                    shown + 1, fileNames[results[i].docID - 1],
