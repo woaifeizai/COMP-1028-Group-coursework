@@ -2,6 +2,7 @@
 #define INVERTED_INDEX_H
 
 #define INDEX_TERM_SIZE 128
+#define DOCUMENT_NAME_SIZE 256
 
 typedef struct Posting {
     int document_id;
@@ -14,6 +15,7 @@ typedef struct IndexEntry {
     Posting *postings;
     struct IndexEntry *next;
 } IndexEntry;
+
 typedef struct DocumentInfo {
     int document_id;
     char name[DOCUMENT_NAME_SIZE];
