@@ -2,7 +2,7 @@
 
 ## Before testing (only once)
 
-    cd ~/Documents/Coding/1028coursework/COMP-1028-Group-coursework
+    cd ~[path]
     gcc -Wall -Wextra -std=c99 -o index_mini index_mini.c error_handling.c
     gcc -Wall -Wextra -std=c99 -o test_error_handling test_error_handling.c error_handling.c
     touch empty.txt
