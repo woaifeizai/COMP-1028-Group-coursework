@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+#include "error_handling.h"
 
 #define MAX_TERM_LEN  64
 
@@ -121,10 +122,14 @@ void index_free(Index *idx)//Release memory
 /*Read words from a file*/
 int load_file(Index *idx, const char *path, int doc_id)
 {
+    if (!is_txt_file(path)) { // only .txt
+        print_error("not a .txt file, skipped", path);
+        return -1;
+    }
     FILE *fp = fopen(path, "r");
     if (fp == NULL)
    {
-        printf("[error] cannot open file: %s\n", path);
+        print_error("cannot open file (missing or no permission)", path);
         return -1;
     }
     char line[1024];
@@ -144,8 +149,14 @@ int load_file(Index *idx, const char *path, int doc_id)
             else {                    //Not a letter
                 if (len > 0) {
                     token[len] = '\0';
-                        if (index_add_term(idx, token, doc_id) == 0)
+                        int rc = index_add_term(idx, token, doc_id);
+                        if (rc == 0)
                                 count++;
+                        else if (rc == -3) {  // malloc failed
+                            print_error("out of memory while reading", path);
+                            fclose(fp);
+                            return -2;
+                        }
                         len = 0;
                 }
                 if (c == '\0')//until to the end point
@@ -156,7 +167,7 @@ int load_file(Index *idx, const char *path, int doc_id)
     fclose(fp);
 
     if (count == 0)
-        printf("[warning] %s has no words\n", path);
+        printf("[warning] %s is empty or has no words\n", path);
     return count;
 }
 
@@ -168,15 +179,14 @@ void search_loop(const Index *idx)
 
     while (1) {
         printf("\nword to search (enter to quit): ");
-        if (fgets(line, sizeof(line), stdin) == NULL)
+        if (read_line(line, sizeof(line)) == 0)
             break;
-        if (strchr(line, '\n') == NULL) {   // too long, throw away the rest of the line
-            int c;
-            while ((c = getchar()) != '\n' && c != EOF)
-                ;
+        if (line[0] == '\0')  // enter = quit
+            break;
+        if (is_blank_query(line)) {  // no letters
+            printf("[error] please type a word\n");
+            continue;
         }
-        if (line[0] == '\n')
-            break;
 
         // same rule as load_file: letters only, lowercase
         int len = 0, i = 0;
@@ -188,10 +198,6 @@ void search_loop(const Index *idx)
             i++;
         }
         word[len] = '\0';
-        if (len == 0) {
-            printf("[error] please type a word\n");
-            continue;
-        }
 
         const TermEntry *e = index_lookup(idx, word);
         if (e == NULL) {
@@ -217,10 +223,20 @@ int main(int argc, char *argv[])
         return 1;
     }
 
+    int next_id = 0;  // id only for files that loaded ok
     for (int i = 1; i < argc; i++) {
-        int n = load_file(idx, argv[i], i - 1);
-        if (n >= 0)
-            printf("doc %d (%s): %d words\n", i - 1, argv[i], n);
+        int n = load_file(idx, argv[i], next_id);
+        if (n > 0) {
+            printf("doc %d (%s): %d words\n", next_id, argv[i], n);
+            next_id++;
+        }
+        if (n == -2)
+            break;   // no memory
+    }
+    if (next_id == 0) {
+        print_error("no documents could be loaded", NULL);
+        index_free(idx);
+        return 1;
     }
 
     printf("\n");
