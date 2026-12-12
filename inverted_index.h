@@ -14,12 +14,25 @@ typedef struct IndexEntry {
     Posting *postings;
     struct IndexEntry *next;
 } IndexEntry;
+typedef struct DocumentInfo {
+    int document_id;
+    char name[DOCUMENT_NAME_SIZE];
+    struct DocumentInfo *next;
+} DocumentInfo;
 
 typedef struct InvertedIndex {
     IndexEntry *head;
+    DocumentInfo *documents;
+    int document_count;
 } InvertedIndex;
 
 void inverted_index_init(InvertedIndex *index);
+
+int inverted_index_add_document(
+    InvertedIndex *index,
+    int document_id,
+    const char *name
+);
 
 int inverted_index_add_token(
     InvertedIndex *index,
