@@ -1,6 +1,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "inverted_index.h"
+
 void inverted_index_init(InvertedIndex *index)
 {
     if (index == NULL) {
@@ -8,7 +9,59 @@ void inverted_index_init(InvertedIndex *index)
     }
 
     index->head = NULL;
+    index->documents = NULL;
+    index->document_count = 0;
 }
+
+int inverted_index_add_document(
+    InvertedIndex *index,
+    int document_id,
+    const char *name
+)
+{
+    DocumentInfo *document;
+    size_t name_length;
+
+    if (index == NULL || name == NULL || name[0] == '\0') {
+        return 0;
+    }
+
+    if (document_id < 0) {
+        return 0;
+    }
+
+    name_length = strlen(name);
+
+    if (name_length >= DOCUMENT_NAME_SIZE) {
+        return 0;
+    }
+
+    document = index->documents;
+
+    while (document != NULL) {
+        if (document->document_id == document_id) {
+            return 0;
+        }
+
+        document = document->next;
+    }
+
+    document = malloc(sizeof(DocumentInfo));
+
+    if (document == NULL) {
+        return 0;
+    }
+
+    document->document_id = document_id;
+    strcpy(document->name, name);
+
+    document->next = index->documents;
+    index->documents = document;
+    index->document_count++;
+
+    return 1;
+}
+
 int inverted_index_add_token(
     InvertedIndex *index,
     int document_id,
@@ -76,9 +129,11 @@ int inverted_index_add_token(
 
     return 1;
 }
+
 void inverted_index_free(InvertedIndex *index)
 {
     IndexEntry *entry;
+    DocumentInfo *document;
 
     if (index == NULL) {
         return;
@@ -100,5 +155,15 @@ void inverted_index_free(InvertedIndex *index)
         entry = next_entry;
     }
 
+    document = index->documents;
+
+    while (document != NULL) {
+        DocumentInfo *next_document = document->next;
+        free(document);
+        document = next_document;
+    }
+
     index->head = NULL;
+    index->documents = NULL;
+    index->document_count = 0;
 }
