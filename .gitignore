@@ -53,3 +53,9 @@ dkms.conf
 
 # debug information files
 *.dwo
+
+# project outputs
+search.exe
+*.bin
+report.csv
+bbcsport/
