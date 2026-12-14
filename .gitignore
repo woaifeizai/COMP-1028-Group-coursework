@@ -60,3 +60,6 @@ search_results.txt
 *.exe
 *.o
 
+# dataset (download separately)
+data/
+
