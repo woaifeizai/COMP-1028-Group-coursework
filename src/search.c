@@ -3,7 +3,7 @@
 #include "text_utils.h"
 
 #define MAXWORDS   1024
-#define MAXDOCS    100
+#define MAXDOCS   1000
 #define MAXTERMS   10
 #define MATCHLEN   (MAXTERMS * (WORDLEN + 2))
 

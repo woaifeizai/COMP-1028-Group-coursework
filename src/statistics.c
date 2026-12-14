@@ -2,8 +2,11 @@
 #include <string.h>
 #include "text_utils.h"
 
-#define MAXWORDS   10000
-#define MAXDOCS    100
+#define MAXWORDS   50000
+#define MAXDOCS   1000
+
+char allWords[MAXWORDS][WORDLEN];
+int postings[MAXWORDS];
 
 typedef struct {
     char fileName[128];
@@ -21,16 +24,16 @@ int countDoc(const char *path, char words[][WORDLEN], int *uniqueTerms, int *doc
     }
 
     char line[2048];
-    char docList[MAXWORDS][WORDLEN];
+    char docList[2048][WORDLEN];
     int totalWords = 0;
     int localUnique = 0;
 
     while (fgets(line, sizeof(line), fp) != NULL) {
-        char docWords[MAXWORDS][WORDLEN];
+        char docWords[2048][WORDLEN];
         int numWords = 0;
         int w;
 
-        getWords(line, docWords, &numWords, MAXWORDS);
+        getWords(line, docWords, &numWords, 2048);
         for (w = 0; w < numWords; w++) {
             totalWords++;
 
@@ -71,8 +74,7 @@ int countDoc(const char *path, char words[][WORDLEN], int *uniqueTerms, int *doc
 
 int main(void) {
     char fileNames[MAXDOCS][128];
-    char words[MAXWORDS][WORDLEN];
-    int postings[MAXWORDS];
+    
     DocStats docs[MAXDOCS];
     int uniqueAll = 0;
     int totalAll = 0;
@@ -87,7 +89,7 @@ int main(void) {
     for (d = 0; d < numDocs; d++) {
         int docUnique = 0;
         strcpy(docs[d].fileName, fileNames[d]);
-        docs[d].totalWords = countDoc(fileNames[d], words, &uniqueAll, &docUnique);
+        docs[d].totalWords = countDoc(fileNames[d], allWords, &uniqueAll, &docUnique);
         docs[d].uniqueTerms = docUnique;
         if (docs[d].totalWords >= 0)
             totalAll += docs[d].totalWords;
@@ -108,14 +110,14 @@ int main(void) {
 
         char line[2048];
         while (fgets(line, sizeof(line), fp) != NULL) {
-            char docWords[MAXWORDS][WORDLEN];
+            char docWords[2048][WORDLEN];
             int numWords = 0;
             int w;
 
-            getWords(line, docWords, &numWords, MAXWORDS);
+            getWords(line, docWords, &numWords, 2048);
             for (w = 0; w < numWords; w++) {
                 for (u2 = 0; u2 < uniqueAll; u2++) {
-                    if (seen[u2] == 0 && strcmp(words[u2], docWords[w]) == 0) {
+                    if (seen[u2] == 0 && strcmp(allWords[u2], docWords[w]) == 0) {
                         seen[u2] = 1;
                         postings[u2]++;
                         break;
@@ -164,10 +166,13 @@ int main(void) {
     fprintf(out, "Posting relationships:\n");
 
     for (u = 0; u < uniqueAll; u++) {
-        printf("%s: %d document(s)\n", words[u], postings[u]);
-        fprintf(out, "%s: %d document(s)\n", words[u], postings[u]);
+        printf("%s: %d document(s)\n", allWords[u], postings[u]);
+        fprintf(out, "%s: %d document(s)\n", allWords[u], postings[u]);
     }
     fclose(out);
     printf("Report saved.\n");
     return 0;
 }
+
+
+
